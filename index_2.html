@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light" data-lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ClipSync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --blue: #0a84ff;
+  --blue-hover: #0070e0;
+  --blue-light: #e8f2ff;
+  --blue-mid: #b3d4ff;
+  --bg: #ffffff;
+  --bg2: #f7f8fa;
+  --bg3: #eef0f3;
+  --border: #e2e5ea;
+  --border2: #d0d4db;
+  --text: #0d1117;
+  --text2: #5a6375;
+  --text3: #9ba3b2;
+  --success: #12b76a;
+  --success-bg: #e6f9f0;
+  --danger: #ef4444;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  --r: 14px;
+  --r-sm: 8px;
+  --r-pill: 100px;
+  --font: 'IBM Plex Sans Thai', sans-serif;
+  --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="dark"] {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --border: #30363d;
+  --border2: #3d444d;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #656d76;
+  --blue-light: #0d2040;
+  --blue-mid: #1a3a6b;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.3);
+  --shadow: 0 2px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg2);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.55;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+}
+.logo {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 18px; color: var(--text); letter-spacing: -0.3px;
+}
+.logo-icon {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: var(--blue); display: flex; align-items: center; justify-content: center;
+}
+.logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; transition: all var(--transition);
+  color: var(--text2);
+}
+.icon-btn:hover { background: var(--bg3); border-color: var(--border2); }
+.lang-btn {
+  height: 36px; padding: 0 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--bg2);
+  font-family: var(--font); font-size: 12px; font-weight: 600;
+  cursor: pointer; color: var(--text2); display: flex; align-items: center; gap: 5px;
+  transition: all var(--transition);
+}
+.lang-btn:hover { background: var(--bg3); }
+
+/* ── MAIN ── */
+.main { max-width: 480px; margin: 0 auto; padding: 20px 16px 120px; }
+
+/* ── PROGRESS STEPS ── */
+.steps {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 24px; padding: 0 4px;
+}
+.step-item {
+  display: flex; flex-direction: column; align-items: center; flex: 1;
+}
+.step-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--border2); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--text3);
+  transition: all var(--transition); z-index: 1; position: relative;
+}
+.step-circle.active { border-color: var(--blue); background: var(--blue); color: #fff; }
+.step-circle.done { border-color: var(--success); background: var(--success); color: #fff; }
+.step-label { font-size: 10px; color: var(--text3); margin-top: 4px; font-weight: 500; text-align: center; }
+.step-label.active { color: var(--blue); }
+.step-label.done { color: var(--success); }
+.step-line { flex: 1; height: 2px; background: var(--border); margin-top: -14px; transition: background var(--transition); }
+.step-line.done { background: var(--success); }
+
+/* ── SECTION ── */
+.section { margin-bottom: 20px; }
+.section-title {
+  font-size: 13px; font-weight: 700; color: var(--text);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.section-badge {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: var(--blue); color: #fff;
+  font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone {
+  background: var(--bg);
+  border: 2px dashed var(--border2);
+  border-radius: var(--r);
+  padding: 36px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative; overflow: hidden;
+}
+.upload-zone:hover, .upload-zone.drag { border-color: var(--blue); background: var(--blue-light); }
+.upload-zone-icon {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: var(--blue-light); border: 1px solid var(--blue-mid);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+}
+.upload-zone-icon svg { width: 26px; height: 26px; stroke: var(--blue); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.upload-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.upload-sub { font-size: 13px; color: var(--text3); margin-bottom: 16px; }
+.btn-upload {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--blue); color: #fff;
+  padding: 10px 22px; border-radius: var(--r-pill);
+  font-family: var(--font); font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer; transition: all var(--transition);
+  box-shadow: 0 2px 8px rgba(10,132,255,0.3);
+}
+.btn-upload:hover { background: var(--blue-hover); transform: translateY(-1px); }
+.btn-upload:active { transform: translateY(0); }
+#fileInput { display: none; }
+
+/* ── VIDEO PLAYER ── */
+.player-card {
+  background: var(--bg); border-radius: var(--r);
+  border: 1px solid var(--border); overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.player-video-wrap {
+  position: relative; background: #000;
+  aspect-ratio: 9/16; max-height: 380px; overflow: hidden;
+}
+.player-video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.player-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 45%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 12px;
+}
+.player-filename { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-filesize { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+.player-top-controls {
+  position: absolute; top: 10px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.player-pill-btn {
+  height: 32px; border-radius: var(--r-pill);
+  background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.15); color: #fff;
+  font-family: var(--font); font-size: 12px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; gap: 5px;
+  padding: 0 12px; transition: all var(--transition);
+}
+.player-pill-btn:hover { background: rgba(0,0,0,0.75); }
+.volume-control {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.15);
+  height: 32px; padding: 0 10px; border-radius: var(--r-pill);
+}
+.vol-icon { font-size: 14px; cursor: pointer; }
+.vol-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 70px; height: 3px;
+  background: rgba(255,255,255,0.3); border-radius: 4px; outline: none; cursor: pointer;
+}
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.player-bar { padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+.player-bar-info { flex: 1; min-width: 0; }
+.player-bar-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-bar-size { font-size: 11px; color: var(--text3); }
+.remove-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; color: var(--text2);
+  transition: all var(--transition); flex-shrink: 0;
+}
+.remove-btn:hover { background: #fee2e2; border-color: #fca5a5; color: var(--danger); }
+
+/* ── PLATFORM THUMBS ── */
+.thumb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.thumb-item {
+  border-radius: 10px; overflow: hidden; aspect-ratio: 1;
+  background: #111; position: relative;
+  border: 2px solid transparent; transition: border-color var(--transition);
+}
+.thumb-item.active { border-color: var(--blue); }
+.thumb-item video { width: 100%; height: 100%; object-fit: cover; }
+.thumb-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 5px 4px; text-align: center;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  font-size: 9px; font-weight: 700; color: #fff; letter-spacing: 0.04em;
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+}
+.thumb-plat-icon { width: 10px; height: 10px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--bg); border-radius: var(--r);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.card-body { padding: 16px; }
+.field-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--text3); margin-bottom: 8px;
+  display: block;
+}
+
+/* ── INPUTS ── */
+.input-field {
+  width: 100%; border: 1.5px solid var(--border);
+  border-radius: var(--r-sm); background: var(--bg2);
+  font-family: var(--font); font-size: 15px; color: var(--text);
+  padding: 11px 13px; outline: none; transition: all var(--transition);
+  resize: none; line-height: 1.6;
+}
+.input-field:focus { border-color: var(--blue); background: var(--bg); box-shadow: 0 0 0 3px rgba(10,132,255,0.12); }
+.input-field::placeholder { color: var(--text3); }
+.textarea-field { min-height: 100px; }
+.char-bar { display: flex; justify-content: flex-end; margin-top: 5px; }
+.char-count { font-size: 11px; color: var(--text3); }
+
+/* ── CAPTION TABS ── */
+.tab-bar {
+  display: flex; border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none; background: var(--bg);
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 11px 16px; font-size: 12px; font-weight: 700;
+  white-space: nowrap; cursor: pointer; color: var(--text3);
+  border-bottom: 2px solid transparent; transition: all var(--transition);
+  display: flex; align-items: center; gap: 6px;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab-plat-logo { width: 14px; height: 14px; object-fit: contain; }
+
+/* ── HASHTAG INPUT ── */
+.hash-field {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  padding: 10px 12px; min-height: 48px; align-items: center;
+  border: 1.5px solid var(--border); border-radius: var(--r-sm);
+  background: var(--bg2); cursor: text; transition: all var(--transition);
+}
+.hash-field:focus-within { border-color: var(--blue); background: var(--bg); box-shadow: 0 0 0 3px rgba(10,132,255,0.12); }
+.hash-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px 3px 10px; border-radius: var(--r-pill);
+  background: var(--blue-light); border: 1px solid var(--blue-mid);
+  font-size: 13px; color: var(--blue); font-weight: 600;
+}
+[data-theme="dark"] .hash-tag { background: var(--blue-light); color: #60a5fa; border-color: var(--blue-mid); }
+.hash-x {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--blue-mid); border: none;
+  cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center;
+  color: var(--blue); transition: all var(--transition); flex-shrink: 0; padding: 0;
+}
+.hash-x:hover { background: var(--blue); color: #fff; }
+.hash-input-ghost {
+  border: none; outline: none; background: transparent;
+  font-family: var(--font); font-size: 14px; color: var(--text);
+  min-width: 100px; flex: 1;
+}
+.hash-input-ghost::placeholder { color: var(--text3); }
+
+/* ── PLATFORM SELECT ── */
+.plat-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.plat-select-card {
+  background: var(--bg); border: 2px solid var(--border);
+  border-radius: var(--r); padding: 14px;
+  cursor: pointer; transition: all var(--transition);
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.plat-select-card:hover { border-color: var(--border2); box-shadow: var(--shadow); }
+.plat-select-card.selected { border-color: var(--blue); background: var(--blue-light); }
+.plat-check {
+  position: absolute; top: 10px; right: 10px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--bg3); border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.plat-select-card.selected .plat-check { background: var(--blue); border-color: var(--blue); }
+.plat-check-icon { width: 10px; height: 10px; stroke: #fff; stroke-width: 2.5; fill: none; opacity: 0; transition: opacity var(--transition); }
+.plat-select-card.selected .plat-check-icon { opacity: 1; }
+.plat-logo-wrap {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.plat-logo-img { width: 42px; height: 42px; object-fit: contain; }
+.plat-card-name { font-size: 14px; font-weight: 700; }
+.plat-card-note { font-size: 11px; color: var(--text3); line-height: 1.4; }
+
+/* ── PLATFORM COLORS ── */
+.plat-logo-wrap.tt { background: #010101; }
+.plat-logo-wrap.ig { background: radial-gradient(circle at 30% 110%, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+.plat-logo-wrap.fb { background: #1877f2; }
+.plat-logo-wrap.yt { background: #ff0000; }
+
+/* ── BUTTONS ── */
+.btn-blue {
+  width: 100%; padding: 14px; border-radius: var(--r);
+  background: var(--blue); color: #fff; border: none;
+  font-family: var(--font); font-size: 15px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all var(--transition);
+  box-shadow: 0 2px 12px rgba(10,132,255,0.25);
+  letter-spacing: 0.01em;
+}
+.btn-blue:hover { background: var(--blue-hover); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(10,132,255,0.35); }
+.btn-blue:active { transform: translateY(0); }
+.btn-blue:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-outline {
+  flex: 1; padding: 10px; border-radius: var(--r-sm);
+  border: 1.5px solid var(--border2); background: var(--bg);
+  font-family: var(--font); font-size: 13px; font-weight: 600;
+  color: var(--text); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all var(--transition);
+}
+.btn-outline:hover { background: var(--bg2); border-color: var(--blue); color: var(--blue); }
+.btn-outline.success { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.btn-copy-all {
+  width: 100%; padding: 13px; border-radius: var(--r);
+  border: 1.5px solid var(--border2); background: var(--bg);
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+  color: var(--text); cursor: pointer; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all var(--transition);
+}
+.btn-copy-all:hover { background: var(--bg2); }
+.btn-copy-all.success { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+
+/* ── POST LIST ── */
+.post-list { display: flex; flex-direction: column; gap: 8px; }
+.post-row {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.post-row-logo {
+  width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.post-row-logo img { width: 40px; height: 40px; object-fit: contain; }
+.post-row-info { flex: 1; min-width: 0; }
+.post-row-name { font-size: 14px; font-weight: 700; }
+.post-row-desc { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.post-row-btn {
+  padding: 9px 16px; border-radius: var(--r-pill);
+  font-family: var(--font); font-size: 13px; font-weight: 700;
+  border: none; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  transition: all var(--transition);
+}
+.post-row-btn.go { background: var(--blue); color: #fff; box-shadow: 0 2px 8px rgba(10,132,255,0.25); }
+.post-row-btn.go:hover { background: var(--blue-hover); }
+.post-row-btn.done { background: var(--success-bg); color: var(--success); }
+
+/* ── CHECKLIST ── */
+.checklist { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow-sm); }
+.cl-title { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+.cl-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--bg3); font-size: 13px; }
+.cl-item:last-child { border-bottom: none; }
+.cl-box {
+  width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all var(--transition); background: var(--bg2);
+}
+.cl-box.checked { background: var(--success); border-color: var(--success); }
+.cl-check { width: 11px; height: 11px; stroke: #fff; stroke-width: 2.5; fill: none; opacity: 0; transition: opacity var(--transition); }
+.cl-box.checked .cl-check { opacity: 1; }
+.cl-logo { width: 20px; height: 20px; border-radius: 6px; object-fit: contain; }
+.cl-name { flex: 1; font-weight: 600; }
+.cl-status { font-size: 11px; color: var(--text3); }
+.cl-status.posted { color: var(--success); font-weight: 700; }
+
+/* ── PROGRESS ── */
+.prog-wrap { margin-top: 12px; }
+.prog-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+.prog-bar { height: 5px; background: var(--bg3); border-radius: 10px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--blue); border-radius: 10px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); width: 0%; }
+
+/* ── TIP ── */
+.tip-box {
+  background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--r-sm);
+  padding: 11px 14px; font-size: 12px; color: #92400e; line-height: 1.5;
+  display: flex; gap: 8px; margin-bottom: 12px;
+}
+[data-theme="dark"] .tip-box { background: #1c1a06; border-color: #4a3800; color: #d4a017; }
+.tip-box-icon { flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+
+/* ── FAB ── */
+.fab-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+  background: var(--bg); border-top: 1px solid var(--border);
+  padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.08);
+}
+.fab-inner { max-width: 480px; margin: 0 auto; }
+.fab-btn {
+  width: 100%; padding: 16px; border-radius: var(--r);
+  background: var(--blue); color: #fff; border: none;
+  font-family: var(--font); font-size: 16px; font-weight: 800;
+  cursor: pointer; transition: all var(--transition);
+  box-shadow: 0 4px 16px rgba(10,132,255,0.3);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.fab-btn:hover { background: var(--blue-hover); transform: translateY(-1px); }
+.fab-btn:active { transform: translateY(0); }
+.fab-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.fab-hint { font-size: 11px; color: var(--text3); text-align: center; margin-top: 6px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(10px);
+  background: var(--text); color: var(--bg); padding: 10px 20px; border-radius: var(--r-pill);
+  font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; pointer-events: none;
+  transition: all 0.25s; white-space: nowrap; box-shadow: var(--shadow-lg);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── SVG ICONS (inline) ── */
+.icon { display: inline-block; vertical-align: middle; }
+
+/* ── DIVIDER ── */
+.gap8 { height: 8px; }
+.gap12 { height: 12px; }
+.gap20 { height: 20px; }
+
+/* Platform SVG logos (inline) */
+.plat-svg { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 20 20"><path d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm8 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 12a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm8 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+    </div>
+    ClipSync
+  </div>
+  <div class="topbar-right">
+    <button class="lang-btn" onclick="toggleLang()" title="Switch Language">
+      <span id="langFlag">🇹🇭</span>
+      <span id="langText">TH</span>
+    </button>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">
+      <span id="themeIcon">🌙</span>
+    </button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- STEP PROGRESS -->
+  <div class="steps" id="stepsBar">
+    <div class="step-item">
+      <div class="step-circle active" id="sc1">1</div>
+      <div class="step-label active" id="sl1" data-th="คลิป" data-en="Clip">คลิป</div>
+    </div>
+    <div class="step-line" id="line12"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-label" id="sl2" data-th="Caption" data-en="Caption">Caption</div>
+    </div>
+    <div class="step-line" id="line23"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-label" id="sl3" data-th="เลือกช่อง" data-en="Channels">เลือกช่อง</div>
+    </div>
+    <div class="step-line" id="line34"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc4">4</div>
+      <div class="step-label" id="sl4" data-th="โพสต์" data-en="Post">โพสต์</div>
+    </div>
+  </div>
+
+  <!-- ── STEP 1: UPLOAD ── -->
+  <div class="section" id="sec1">
+    <div class="section-title">
+      <div class="section-badge">1</div>
+      <span data-th="อัปโหลดคลิป" data-en="Upload Clip">อัปโหลดคลิป</span>
+    </div>
+
+    <div class="upload-zone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div class="upload-zone-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div class="upload-title" data-th="แตะเพื่อเลือกคลิป" data-en="Tap to select clip">แตะเพื่อเลือกคลิป</div>
+      <div class="upload-sub" data-th="รองรับ MP4, MOV, AVI — สูงสุด 4 GB" data-en="Supports MP4, MOV, AVI — Max 4 GB">รองรับ MP4, MOV, AVI — สูงสุด 4 GB</div>
+      <button class="btn-upload" type="button">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+        <span data-th="เลือกไฟล์" data-en="Browse File">เลือกไฟล์</span>
+      </button>
+      <input type="file" id="fileInput" accept="video/*">
+    </div>
+
+    <div id="videoSection" style="display:none">
+      <div class="gap8"></div>
+      <div class="player-card">
+        <div class="player-video-wrap">
+          <video id="mainVid" autoplay muted loop playsinline></video>
+          <!-- Top controls -->
+          <div class="player-top-controls">
+            <div class="volume-control">
+              <span class="vol-icon" id="volIcon" onclick="toggleMute()">🔇</span>
+              <input class="vol-slider" type="range" min="0" max="100" value="0" id="volSlider" oninput="setVolume(this.value)">
+            </div>
+            <button class="player-pill-btn" onclick="removeVideo()">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span data-th="เปลี่ยน" data-en="Change">เปลี่ยน</span>
+            </button>
+          </div>
+          <div class="player-overlay">
+            <div class="player-filename" id="vName"></div>
+            <div class="player-filesize" id="vSize"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platform Thumbnails -->
+      <div class="thumb-grid">
+        <div class="thumb-item active">
+          <video class="ptv" autoplay muted loop playsinline style="object-fit:cover;width:100%;height:100%;aspect-ratio:9/16"></video>
+          <div class="thumb-label">
+            <svg class="thumb-plat-icon" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.26 8.26 0 004.83 1.55V6.79a4.85 4.85 0 01-1.06-.1z" fill="white"/></svg>
+            TikTok
+          </div>
+        </div>
+        <div class="thumb-item">
+          <video class="ptv" autoplay muted loop playsinline style="object-fit:cover;width:100%;height:100%;aspect-ratio:1"></video>
+          <div class="thumb-label">
+            <svg class="thumb-plat-icon" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            Instagram
+          </div>
+        </div>
+        <div class="thumb-item">
+          <video class="ptv" autoplay muted loop playsinline style="object-fit:cover;width:100%;height:100%;aspect-ratio:1"></video>
+          <div class="thumb-label">
+            <svg class="thumb-plat-icon" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </div>
+        </div>
+        <div class="thumb-item">
+          <video class="ptv" autoplay muted loop playsinline style="object-fit:cover;width:100%;height:100%;aspect-ratio:16/9"></video>
+          <div class="thumb-label">
+            <svg class="thumb-plat-icon" viewBox="0 0 24 24" fill="white"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+            YouTube
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: CAPTION ── -->
+  <div class="section" id="sec2">
+    <div class="section-title">
+      <div class="section-badge">2</div>
+      <span data-th="เขียน Caption & Hashtag" data-en="Write Caption & Hashtag">เขียน Caption & Hashtag</span>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div class="tab-bar" id="capTabs">
+        <!-- tabs injected by JS -->
+      </div>
+      <div class="card-body" style="padding-top:12px">
+        <textarea class="input-field textarea-field" id="capText" placeholder="" oninput="onCapInput()" spellcheck="false"></textarea>
+        <div class="char-bar">
+          <span class="char-count" id="charCount">0</span>
+        </div>
+        <div class="gap8"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-outline" type="button" id="cpCap" onclick="copyCaption()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            <span data-th="Copy Caption" data-en="Copy Caption">Copy Caption</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <label class="field-label" data-th="Hashtag" data-en="Hashtag">Hashtag</label>
+        <div class="hash-field" id="hashField" onclick="document.getElementById('hashIn').focus()">
+          <input class="hash-input-ghost" id="hashIn" placeholder="#ใส่แล้วกด Enter" data-ph-th="#ใส่แล้วกด Enter" data-ph-en="#Type then Enter" onkeydown="addHash(event)">
+        </div>
+        <div class="gap8"></div>
+        <button class="btn-outline" type="button" id="cpHash" onclick="copyHash()" style="width:100%">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span data-th="Copy Hashtag ทั้งหมด" data-en="Copy All Hashtags">Copy Hashtag ทั้งหมด</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: PLATFORMS ── -->
+  <div class="section" id="sec3">
+    <div class="section-title">
+      <div class="section-badge">3</div>
+      <span data-th="เลือกช่องทาง" data-en="Select Channels">เลือกช่องทาง</span>
+    </div>
+    <div class="plat-select-grid">
+
+      <div class="plat-select-card selected" data-k="tiktok" onclick="togglePlat(this)">
+        <div class="plat-check">
+          <svg class="plat-check-icon" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </div>
+        <div class="plat-logo-wrap tt">
+          <svg class="plat-svg" viewBox="0 0 48 48" fill="none">
+            <path d="M32.47 5c.65 4.32 3.13 7.26 7.53 7.52v7.2c-2.58.26-4.85-.59-7.48-2.22v9.84c0 12.49-13.6 16.39-19.07 7.45-3.51-5.79-1.36-15.94 10.31-16.38v7.57c-.37.06-.75.15-1.12.27-3.27 1.1-5.11 3.47-4.38 6.54.69 2.9 3.93 4.46 6.9 3.44 3.24-1.11 5.41-3.86 5.41-7.27V5h1.9z" fill="white"/>
+          </svg>
+        </div>
+        <div class="plat-card-name">TikTok</div>
+        <div class="plat-card-note" data-th="เปิดหน้า Upload + copy caption" data-en="Open Upload + copy caption">เปิดหน้า Upload + copy caption</div>
+      </div>
+
+      <div class="plat-select-card selected" data-k="instagram" onclick="togglePlat(this)">
+        <div class="plat-check">
+          <svg class="plat-check-icon" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </div>
+        <div class="plat-logo-wrap ig">
+          <svg class="plat-svg" viewBox="0 0 24 24" fill="white">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+        </div>
+        <div class="plat-card-name">Instagram</div>
+        <div class="plat-card-note" data-th="Creator Studio + copy caption" data-en="Creator Studio + copy caption">Creator Studio + copy caption</div>
+      </div>
+
+      <div class="plat-select-card selected" data-k="facebook" onclick="togglePlat(this)">
+        <div class="plat-check">
+          <svg class="plat-check-icon" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </div>
+        <div class="plat-logo-wrap fb">
+          <svg class="plat-svg" viewBox="0 0 24 24" fill="white">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+        </div>
+        <div class="plat-card-name">Facebook</div>
+        <div class="plat-card-note" data-th="เปิดหน้าโพสต์ + copy text" data-en="Open post page + copy text">เปิดหน้าโพสต์ + copy text</div>
+      </div>
+
+      <div class="plat-select-card selected" data-k="youtube" onclick="togglePlat(this)">
+        <div class="plat-check">
+          <svg class="plat-check-icon" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </div>
+        <div class="plat-logo-wrap yt">
+          <svg class="plat-svg" viewBox="0 0 24 24" fill="white">
+            <path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/>
+          </svg>
+        </div>
+        <div class="plat-card-name">YouTube</div>
+        <div class="plat-card-note" data-th="YouTube Studio + copy desc" data-en="YouTube Studio + copy desc">YouTube Studio + copy desc</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── STEP 4: POST ── -->
+  <div class="section" id="sec4" style="display:none">
+    <div class="section-title">
+      <div class="section-badge">4</div>
+      <span data-th="โพสต์เลย!" data-en="Post Now!">โพสต์เลย!</span>
+    </div>
+
+    <div class="tip-box">
+      <span class="tip-box-icon">💡</span>
+      <span data-th="Caption ถูก copy อัตโนมัติเมื่อกดปุ่ม → อัปไฟล์ → Paste (Ctrl+V / ⌘V) → กด Post" data-en="Caption is auto-copied when you tap → Upload file → Paste (Ctrl+V / ⌘V) → Post">Caption ถูก copy อัตโนมัติเมื่อกดปุ่ม → อัปไฟล์ → Paste (Ctrl+V / ⌘V) → กด Post</span>
+    </div>
+
+    <button class="btn-copy-all" type="button" id="cpAll" onclick="copyAll()">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      <span data-th="Copy Caption + Hashtag ทั้งหมด" data-en="Copy All Caption + Hashtags">Copy Caption + Hashtag ทั้งหมด</span>
+    </button>
+
+    <div class="post-list" id="postList"></div>
+
+    <div class="gap12"></div>
+
+    <div class="checklist" id="checklistBox">
+      <div class="cl-title" data-th="เช็กลิสต์การโพสต์" data-en="Posting Checklist">เช็กลิสต์การโพสต์</div>
+      <div id="clItems"></div>
+      <div class="prog-wrap">
+        <div class="prog-header">
+          <span data-th="โพสต์แล้ว" data-en="Posted">โพสต์แล้ว</span>
+          <span id="progTxt">0 / 0</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FAB -->
+<div class="fab-bar">
+  <div class="fab-inner">
+    <button class="fab-btn" type="button" id="fabBtn" onclick="fabClick()" disabled>
+      <span id="fabTxt">เลือกคลิปก่อน</span>
+    </button>
+    <div class="fab-hint" id="fabHint" data-th="อัปโหลดวิดีโอด้านบนเพื่อเริ่ม" data-en="Upload a video above to get started">อัปโหลดวิดีโอด้านบนเพื่อเริ่ม</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONSTANTS ─────────────────────────────────────────
+const PLAT_CFG = {
+  tiktok:    { th:'TikTok',    en:'TikTok',    url:'https://www.tiktok.com/upload',                  hint_th:'เปิดหน้า upload TikTok', hint_en:'Open TikTok upload' },
+  instagram: { th:'Instagram', en:'Instagram', url:'https://www.instagram.com/reels/create/',         hint_th:'เปิด Instagram Creator', hint_en:'Open Instagram Creator' },
+  facebook:  { th:'Facebook',  en:'Facebook',  url:'https://www.facebook.com/',                       hint_th:'เปิด Facebook', hint_en:'Open Facebook' },
+  youtube:   { th:'YouTube',   en:'YouTube',   url:'https://studio.youtube.com/',                     hint_th:'เปิด YouTube Studio', hint_en:'Open YouTube Studio' },
+};
+
+const PLAT_LOGO_SVG = {
+  tiktok:   `<svg viewBox="0 0 48 48" fill="none" style="width:40px;height:40px;background:#010101;border-radius:11px"><path d="M32.47 5c.65 4.32 3.13 7.26 7.53 7.52v7.2c-2.58.26-4.85-.59-7.48-2.22v9.84c0 12.49-13.6 16.39-19.07 7.45-3.51-5.79-1.36-15.94 10.31-16.38v7.57c-.37.06-.75.15-1.12.27-3.27 1.1-5.11 3.47-4.38 6.54.69 2.9 3.93 4.46 6.9 3.44 3.24-1.11 5.41-3.86 5.41-7.27V5h1.9z" fill="white"/></svg>`,
+  instagram:`<svg viewBox="0 0 24 24" fill="white" style="width:40px;height:40px;background:radial-gradient(circle at 30% 110%,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888);border-radius:11px;padding:5px"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`,
+  facebook: `<svg viewBox="0 0 24 24" fill="white" style="width:40px;height:40px;background:#1877f2;border-radius:11px;padding:5px"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
+  youtube:  `<svg viewBox="0 0 24 24" fill="white" style="width:40px;height:40px;background:#ff0000;border-radius:11px;padding:5px"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>`,
+};
+
+const TAB_ORDER = ['tiktok','instagram','facebook','youtube'];
+const TAB_LABELS = { tiktok:'TikTok', instagram:'Instagram', facebook:'Facebook', youtube:'YouTube' };
+
+// ─── STATE ─────────────────────────────────────────────
+let vidFile = null;
+let curLang = 'th';
+let curTheme = 'light';
+let captions = { tiktok:'', instagram:'', facebook:'', youtube:'' };
+let hashtags = [];
+let selPlats = new Set(['tiktok','instagram','facebook','youtube']);
+let postedPlats = new Set();
+let curTab = 'tiktok';
+let step = 1;
+
+// ─── INIT ───────────────────────────────────────────────
+buildCapTabs();
+updateFab();
+
+function buildCapTabs() {
+  const bar = document.getElementById('capTabs');
+  bar.innerHTML = '';
+  TAB_ORDER.forEach(k => {
+    const div = document.createElement('div');
+    div.className = 'tab' + (k === curTab ? ' active' : '');
+    div.dataset.p = k;
+    div.onclick = () => switchCapTab(div);
+    div.innerHTML = `<svg class="tab-plat-logo" viewBox="${getTabLogoViewBox(k)}" fill="currentColor" style="color:${getTabColor(k)}">${getTabLogoPath(k)}</svg>${TAB_LABELS[k]}`;
+    bar.appendChild(div);
+  });
+}
+
+function getTabColor(k) {
+  return { tiktok:'#010101', instagram:'#e1306c', facebook:'#1877f2', youtube:'#ff0000' }[k];
+}
+function getTabLogoViewBox(k) {
+  return { tiktok:'0 0 48 48', instagram:'0 0 24 24', facebook:'0 0 24 24', youtube:'0 0 24 24' }[k];
+}
+function getTabLogoPath(k) {
+  const paths = {
+    tiktok: `<path d="M32.47 5c.65 4.32 3.13 7.26 7.53 7.52v7.2c-2.58.26-4.85-.59-7.48-2.22v9.84c0 12.49-13.6 16.39-19.07 7.45-3.51-5.79-1.36-15.94 10.31-16.38v7.57c-.37.06-.75.15-1.12.27-3.27 1.1-5.11 3.47-4.38 6.54.69 2.9 3.93 4.46 6.9 3.44 3.24-1.11 5.41-3.86 5.41-7.27V5h1.9z"/>`,
+    instagram: `<path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>`,
+    facebook: `<path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>`,
+    youtube: `<path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/>`,
+  };
+  return paths[k];
+}
+
+// ─── THEME ─────────────────────────────────────────────
+function toggleTheme() {
+  curTheme = curTheme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', curTheme);
+  document.getElementById('themeIcon').textContent = curTheme === 'dark' ? '☀️' : '🌙';
+}
+
+// ─── LANGUAGE ──────────────────────────────────────────
+function toggleLang() {
+  curLang = curLang === 'th' ? 'en' : 'th';
+  document.documentElement.setAttribute('data-lang', curLang);
+  document.getElementById('langFlag').textContent = curLang === 'th' ? '🇹🇭' : '🇺🇸';
+  document.getElementById('langText').textContent = curLang === 'th' ? 'TH' : 'EN';
+  // update all [data-th] / [data-en]
+  document.querySelectorAll('[data-th]').forEach(el => {
+    el.textContent = curLang === 'th' ? el.dataset.th : el.dataset.en;
+  });
+  document.querySelectorAll('[data-ph-th]').forEach(el => {
+    el.placeholder = curLang === 'th' ? el.dataset.phTh : el.dataset.phEn;
+  });
+  updateFab();
+  if (document.getElementById('sec4').style.display !== 'none') buildPostBlock();
+}
+
+function t(thStr, enStr) { return curLang === 'th' ? thStr : enStr; }
+
+// ─── FILE ──────────────────────────────────────────────
+document.getElementById('fileInput').addEventListener('change', e => { if(e.target.files[0]) loadVid(e.target.files[0]); });
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); if(e.dataTransfer.files[0]) loadVid(e.dataTransfer.files[0]); });
+
+function loadVid(f) {
+  vidFile = f;
+  const url = URL.createObjectURL(f);
+  const mv = document.getElementById('mainVid');
+  mv.src = url; mv.muted = true;
+  document.querySelectorAll('.ptv').forEach(v => { v.src = url; });
+  document.getElementById('vName').textContent = f.name;
+  document.getElementById('vSize').textContent = (f.size/1024/1024).toFixed(1)+' MB';
+  dz.style.display = 'none';
+  document.getElementById('videoSection').style.display = 'block';
+  setStep(1); updateFab();
+}
+
+function removeVideo() {
+  vidFile = null;
+  document.getElementById('fileInput').value = '';
+  dz.style.display = 'block';
+  document.getElementById('videoSection').style.display = 'none';
+  setStep(0); updateFab();
+}
+
+// ─── VOLUME ────────────────────────────────────────────
+function toggleMute() {
+  const vid = document.getElementById('mainVid');
+  const slider = document.getElementById('volSlider');
+  if (vid.muted || vid.volume === 0) {
+    vid.muted = false;
+    vid.volume = slider.value > 0 ? slider.value/100 : 0.7;
+    slider.value = vid.volume * 100;
+  } else {
+    vid.muted = true;
+    vid.volume = 0;
+    slider.value = 0;
+  }
+  updateVolIcon();
+}
+
+function setVolume(val) {
+  const vid = document.getElementById('mainVid');
+  const v = parseInt(val)/100;
+  vid.volume = v;
+  vid.muted = v === 0;
+  updateVolIcon();
+}
+
+function updateVolIcon() {
+  const vid = document.getElementById('mainVid');
+  const icon = document.getElementById('volIcon');
+  if (vid.muted || vid.volume === 0) icon.textContent = '🔇';
+  else if (vid.volume < 0.5) icon.textContent = '🔉';
+  else icon.textContent = '🔊';
+}
+
+// ─── CAPTION TABS ──────────────────────────────────────
+function switchCapTab(el) {
+  // save current
+  captions[curTab] = document.getElementById('capText').value;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  curTab = el.dataset.p;
+  document.getElementById('capText').value = captions[curTab];
+  updateCharCount();
+}
+
+function onCapInput() {
+  captions[curTab] = document.getElementById('capText').value;
+  updateCharCount();
+  updateFab();
+}
+
+function updateCharCount() {
+  const len = (captions[curTab]||'').length;
+  document.getElementById('charCount').textContent = len;
+}
+
+// ─── COPY ──────────────────────────────────────────────
+function copyCaption() {
+  navigator.clipboard.writeText(captions[curTab]||'').then(() => {
+    flashBtn('cpCap', t('✓ Copied!','✓ Copied!'));
+    showToast(t('✓ Copy Caption แล้ว!', '✓ Caption copied!'));
+  });
+}
+
+function flashBtn(id, msg) {
+  const btn = document.getElementById(id);
+  if(!btn) return;
+  const orig = btn.innerHTML;
+  btn.classList.add('success'); btn.innerHTML = msg;
+  setTimeout(() => { btn.classList.remove('success'); btn.innerHTML = orig; }, 2000);
+}
+
+function buildFullText(platKey) {
+  const cap = captions[platKey] || captions[curTab] || '';
+  const hashStr = hashtags.map(t=>'#'+t).join(' ');
+  return cap + (hashStr ? '\n\n'+hashStr : '');
+}
+
+function copyAll() {
+  navigator.clipboard.writeText(buildFullText(curTab)).then(() => {
+    const btn = document.getElementById('cpAll');
+    const orig = btn.innerHTML;
+    btn.classList.add('success'); btn.innerHTML = t('✓ Copied! Paste ได้เลย','✓ Copied! Ready to paste');
+    setTimeout(()=>{ btn.classList.remove('success'); btn.innerHTML=orig; }, 2500);
+    showToast(t('✓ Copy แล้ว! Paste ได้เลย','✓ Copied! Ready to paste'));
+  });
+}
+
+// ─── HASHTAGS ──────────────────────────────────────────
+function addHash(e) {
+  if (e.key==='Enter'||e.key===',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/^#/,'').replace(/\s/g,'_');
+    if(!val || hashtags.includes(val)) return;
+    hashtags.push(val); e.target.value = '';
+    renderHashtags();
+  }
+}
+
+function renderHashtags() {
+  const field = document.getElementById('hashField');
+  const input = document.getElementById('hashIn');
+  field.querySelectorAll('.hash-tag').forEach(el=>el.remove());
+  hashtags.forEach((tag,i)=>{
+    const span = document.createElement('span');
+    span.className='hash-tag';
+    span.innerHTML=`#${tag}<button class="hash-x" type="button" onclick="removeHash(${i})">×</button>`;
+    field.insertBefore(span, input);
+  });
+}
+
+function removeHash(i) { hashtags.splice(i,1); renderHashtags(); }
+
+function copyHash() {
+  if(!hashtags.length) { showToast(t('ยังไม่มี hashtag','No hashtags yet')); return; }
+  navigator.clipboard.writeText(hashtags.map(t=>'#'+t).join(' ')).then(()=>{
+    flashBtn('cpHash', t('✓ Copied!','✓ Copied!'));
+    showToast(t('✓ Copy Hashtag แล้ว!','✓ Hashtags copied!'));
+  });
+}
+
+// ─── PLATFORM SELECT ───────────────────────────────────
+function togglePlat(card) {
+  const k = card.dataset.k;
+  if(selPlats.has(k)) { selPlats.delete(k); card.classList.remove('selected'); }
+  else { selPlats.add(k); card.classList.add('selected'); }
+  updateFab();
+}
+
+// ─── FAB ───────────────────────────────────────────────
+function updateFab() {
+  const fab = document.getElementById('fabBtn');
+  const hint = document.getElementById('fabHint');
+  const txt = document.getElementById('fabTxt');
+  const hasCaption = Object.values(captions).some(v=>v.trim().length>0);
+
+  if(!vidFile) {
+    fab.disabled=true;
+    txt.textContent = t('เลือกคลิปก่อน 📁','Select a clip first 📁');
+    hint.textContent = t('อัปโหลดวิดีโอด้านบนเพื่อเริ่ม','Upload a video above to get started');
+  } else if(!hasCaption) {
+    fab.disabled=false;
+    txt.textContent = t('เขียน Caption ก่อน ✍️','Write a Caption first ✍️');
+    hint.textContent = t('กรอก caption ในช่องด้านบน','Fill in the caption above');
+  } else if(selPlats.size===0) {
+    fab.disabled=true;
+    txt.textContent = t('เลือกช่องทางก่อน','Select channels first');
+    hint.textContent = '';
+  } else {
+    fab.disabled=false;
+    txt.textContent = t(`โพสต์เลย! (${selPlats.size} ช่องทาง) 🚀`, `Post Now! (${selPlats.size} channels) 🚀`);
+    hint.textContent = t('จะเปิดแต่ละแพลตฟอร์มพร้อม copy caption','Opens each platform with caption copied');
+  }
+}
+
+function fabClick() {
+  if(!vidFile) { document.getElementById('dropzone').scrollIntoView({behavior:'smooth'}); return; }
+  const hasCaption = Object.values(captions).some(v=>v.trim().length>0);
+  if(!hasCaption) { document.getElementById('capText').focus(); document.getElementById('capText').scrollIntoView({behavior:'smooth'}); return; }
+  buildPostBlock();
+  document.getElementById('sec4').style.display='block';
+  setStep(4);
+  setTimeout(()=>document.getElementById('sec4').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+// ─── POST BLOCK ────────────────────────────────────────
+function buildPostBlock() {
+  const list = document.getElementById('postList');
+  const cl = document.getElementById('clItems');
+  list.innerHTML=''; cl.innerHTML='';
+  postedPlats.clear();
+  Array.from(selPlats).forEach(k=>{
+    const cfg = PLAT_CFG[k];
+    const row = document.createElement('div'); row.className='post-row'; row.id='pr-'+k;
+    row.innerHTML=`
+      <div class="post-row-logo">${PLAT_LOGO_SVG[k]}</div>
+      <div class="post-row-info">
+        <div class="post-row-name">${cfg.th}</div>
+        <div class="post-row-desc">${curLang==='th'?cfg.hint_th:cfg.hint_en}</div>
+      </div>
+      <button class="post-row-btn go" type="button" onclick="openPlat('${k}')">${t('เปิด →','Open →')}</button>
+    `;
+    list.appendChild(row);
+
+    const item = document.createElement('div'); item.className='cl-item';
+    item.innerHTML=`
+      <div class="cl-box" id="clb-${k}" onclick="tickPlat('${k}')">
+        <svg class="cl-check" viewBox="0 0 14 14"><polyline points="2,7 5.5,10.5 12,3.5"/></svg>
+      </div>
+      <div class="cl-name">${cfg.th}</div>
+      <div class="cl-status" id="cls-${k}">${t('รอโพสต์','Pending')}</div>
+    `;
+    cl.appendChild(item);
+  });
+  updateProgress();
+}
+
+function openPlat(k) {
+  navigator.clipboard.writeText(buildFullText(k)).catch(()=>{});
+  showToast(`${t('✓ Copy แล้ว! ไป','✓ Copied! Opening')} ${PLAT_CFG[k].th}`);
+  setTimeout(()=>window.open(PLAT_CFG[k].url,'_blank'),350);
+}
+
+function tickPlat(k) {
+  const box=document.getElementById('clb-'+k), st=document.getElementById('cls-'+k);
+  const btn=document.querySelector(`#pr-${k} .post-row-btn`);
+  if(postedPlats.has(k)){
+    postedPlats.delete(k); box.classList.remove('checked');
+    st.classList.remove('posted'); st.textContent=t('รอโพสต์','Pending');
+    if(btn){btn.className='post-row-btn go';btn.textContent=t('เปิด →','Open →');}
+  } else {
+    postedPlats.add(k); box.classList.add('checked');
+    st.classList.add('posted'); st.textContent=t('โพสต์แล้ว ✓','Posted ✓');
+    if(btn){btn.className='post-row-btn done';btn.textContent='✓ Done';}
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const tot=selPlats.size, done=postedPlats.size;
+  document.getElementById('progTxt').textContent=`${done} / ${tot}`;
+  document.getElementById('progFill').style.width=tot?(done/tot*100)+'%':'0%';
+  if(done===tot&&tot>0){ showToast(t('🎉 โพสต์ครบทุกช่องทางแล้ว!','🎉 All platforms posted!')); setStep(4,'done'); }
+}
+
+// ─── STEP UI ───────────────────────────────────────────
+function setStep(n, extra) {
+  step = n;
+  for(let i=1;i<=4;i++){
+    const c=document.getElementById('sc'+i), l=document.getElementById('sl'+i);
+    if(i<n){c.className='step-circle done';c.innerHTML='<svg width="10" height="10" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 14 14"><polyline points="2,7 5.5,10.5 12,3.5"/></svg>';l.className='step-label done';}
+    else if(i===n){c.className='step-circle active';c.textContent=i;l.className='step-label active';}
+    else{c.className='step-circle';c.textContent=i;l.className='step-label';}
+  }
+  const lines=['line12','line23','line34'];
+  lines.forEach((id,idx)=>{
+    document.getElementById(id).className='step-line'+(n>idx+1?' done':'');
+  });
+}
+
+// ─── TOAST ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
